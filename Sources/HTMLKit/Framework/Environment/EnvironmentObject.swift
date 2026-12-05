@@ -1,6 +1,4 @@
-import Foundation
-
-/// A property wrapper type to provide access to an environment object.
+/// A property wrapper type to provide access to an environment object
 ///
 /// An environment object allows to read shared environment data.
 @frozen @propertyWrapper public struct EnvironmentObject<ObjectType> {
