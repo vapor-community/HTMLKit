@@ -425,7 +425,7 @@ public struct Localization: Sendable {
             return current
         }
         
-        let next = Locale(tag: current.language!)
+        let next = Locale(tag: current.language)
         
         if self.availableLanguages.contains(next) {
             return next

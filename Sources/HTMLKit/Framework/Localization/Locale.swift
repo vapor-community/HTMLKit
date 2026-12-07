@@ -59,22 +59,22 @@ public struct Locale: Sendable {
     /// The language code of the language.
     ///
     /// The language code represents the generic language.
-    public var language: String? {
-        return tag.components(separatedBy: "-").first
+    public var language: String {
+        return tag.components(separatedBy: "-").first!
     }
     
     /// The region code of the language.
     ///
     /// The region code refers to the regional dialect of a language.
-    public var region: String? {
+    public var region: String {
         
         let components = tag.components(separatedBy: "-")
         
         if components.count > 1 {
-            return components.last
+            return components.last!
         }
         
-        return nil
+        return "WO"
     }
     
     /// The currency code of the language.
@@ -157,15 +157,41 @@ public struct Locale: Sendable {
     /// Create a locale.
     ///
     /// - Parameter tag: A locale tag e.g. en-US.
+    @available(*, deprecated, message: "Use init(language:, region:) instead.")
     public init(tag: String) {
-        self.tag = tag
+        self.tag = Locale.canonicalize(tag)
     }
     
     /// Create a locale with a predefined tag.
     ///
     /// - Parameter tag: A locale tag e.g. en-US.
+    @available(*, deprecated, message: "Use init(language:, region:) instead.")
     public init(tag: Language) {
         self.tag = tag.rawValue
+    }
+    
+    /// Create a locale.
+    ///  
+    /// - Parameter language: The language for the locale.
+    /// - Parameter region: The region of the language.
+    public init(language: Language, region: String = "WO") {
+        self.tag = "\(language.rawValue)-\(region)"
+    }
+    
+    /// Canonicalize the tag input.
+    /// 
+    /// - Parameter string: The tag to canonicalize.
+    /// 
+    /// - Returns: The canonicalized tag.
+    static internal func canonicalize(_ string: String) -> String {
+        
+        let components = string.components(separatedBy: ["-", "_"])
+        
+        if components.count > 1 {
+            return "\(components.first!)-\(components.last!)"
+        }
+        
+        return "\(components.first!)-WO"
     }
 }
 
@@ -173,6 +199,30 @@ extension Locale {
     
     private var pluralRules: [String: (_ i: Int, _ f: Double, _ s: Int, _ e: Int) -> PluralCategory] {
         return [
+            "ar-WO": { i, f, s, e in
+                
+                if i == 0 && f == 0 {
+                    return .zero
+                }
+                
+                if i == 1 && f == 0 {
+                    return .one
+                }
+                
+                if i == 2 && f == 0 {
+                    return .two
+                }
+                
+                if (3...10).contains(i % 100) && f == 0 {
+                    return .few
+                }
+                
+                if (11...99).contains(i % 100) && f == 0 {
+                    return .many
+                }
+                
+                return .other
+            },
             "ar-AE": { i, f, s, e in
                 
                 if i == 0 && f == 0 {
@@ -293,7 +343,26 @@ extension Locale {
                 
                 return .other
             },
+            "az-WO": { i, f, s, e in
+                return .other
+            },
             "az-AZ": { i, f, s, e in
+                return .other
+            },
+            "be-WO": { i, f, s, e in
+                
+                if i % 10 == 1 && i % 100 != 11 && f == 0 {
+                    return .one
+                }
+                
+                if (2...4).contains(i % 10) && !(12...14).contains(i % 100) && f == 0 {
+                    return .few
+                }
+                
+                if i % 10 == 0 && f == 0 || (5...9).contains(i % 10) && f == 0 || (11...14).contains(i % 100) && f == 0 {
+                    return .many
+                }
+                
                 return .other
             },
             "be-BY": { i, f, s, e in
@@ -312,10 +381,30 @@ extension Locale {
                 
                 return .other
             },
+            "bg-WO": { i, f, s, e in
+                
+                if f == 0 && i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "bg-BG": { i, f, s, e in
                 
                 if f == 0 && i == 1 {
                     return .one
+                }
+                
+                return .other
+            },
+            "ca-WO": { i, f, s, e in
+                
+                if s == 0 && i == 1 {
+                    return .one
+                }
+                
+                if e == 0 && i != 0 && i % 1000000 == 0 && s == 0 || !(0...5).contains(e) {
+                    return .many
                 }
                 
                 return .other
@@ -327,6 +416,22 @@ extension Locale {
                 }
                 
                 if e == 0 && i != 0 && i % 1000000 == 0 && s == 0 || !(0...5).contains(e) {
+                    return .many
+                }
+                
+                return .other
+            },
+            "cs-WO": { i, f, s, e in 
+                
+                if f == 0 && i == 1 {
+                    return .one
+                }
+                
+                if f == 0 && (2...4).contains(i){
+                    return .few
+                }
+                
+                if f != 0 {
                     return .many
                 }
                 
@@ -348,11 +453,29 @@ extension Locale {
                 
                 return .other
             },
+            "da-WO": { i, f, s, e in 
+            
+                let t = 0
+            
+                if i == 1 || t != 0 && (0...1).contains(i) {
+                    return .one
+                }
+                
+                return .other
+            },
             "da-DK": { i, f, s, e in 
             
                 let t = 0
             
                 if i == 1 || t != 0 && (0...1).contains(i) {
+                    return .one
+                }
+                
+                return .other
+            },
+            "de-WO": { i, f, s, e in 
+                
+                if f == 0 && i == 1 {
                     return .one
                 }
                 
@@ -377,6 +500,14 @@ extension Locale {
             "de-CH": { i, f, s, e in
                 
                 if f == 0 && i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
+            "en-WO": { i, f, s, e in
+                
+                if s == 0 && i == 1 {
                     return .one
                 }
                 
@@ -430,10 +561,30 @@ extension Locale {
                 
                 return .other
             },
+            "el-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "el-GR": { i, f, s, e in
                 
                 if i == 1 {
                     return .one
+                }
+                
+                return .other
+            },
+            "es-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
+                if e == 0 && i != 0 && i % 1000000 == 0 && s == 0 || !(0...5).contains(e) && s == 0 {
+                    return .many
                 }
                 
                 return .other
@@ -498,6 +649,14 @@ extension Locale {
                 
                 return .other
             },
+            "et-WO": { i, f, s, e in
+                
+                if i == 1 && s == 0 {
+                    return .one
+                }
+                
+                return .other
+            },
             "et-EE": { i, f, s, e in
                 
                 if i == 1 && s == 0 {
@@ -506,13 +665,36 @@ extension Locale {
                 
                 return .other
             },
+            "fa-WO": { i, f, s, e in
+                return .other
+            },
             "fa-IR": { i, f, s, e in
+                return .other
+            },
+            "fi-WO": { i, f, s, e in
+                
+                if s == 0 && i == 1 {
+                    return .one
+                }
+                
                 return .other
             },
             "fi-FI": { i, f, s, e in
                 
                 if s == 0 && i == 1 {
                     return .one
+                }
+                
+                return .other
+            },
+            "fr-WO": { i, f, s, e in
+                
+                if (0...1).contains(i) {
+                    return .one
+                }
+                
+                if e == 0 && i != 0 && i % 1000000 == 0 && s == 0 || !(0...5).contains(e) && s == 0 {
+                    return .many
                 }
                 
                 return .other
@@ -541,6 +723,18 @@ extension Locale {
                 
                 return .other
             },
+            "he-WO": { i, f, s, e in
+                
+                if i == 1 && s == 0 || i == 0 {
+                    return .one
+                }
+                
+                if i == 2 && s == 0 {
+                    return .two
+                }
+                
+                return .other
+            },
             "he-IL": { i, f, s, e in
                 
                 if i == 1 && s == 0 || i == 0 {
@@ -553,12 +747,34 @@ extension Locale {
                 
                 return .other
             },
+            "hi-WO": { i, f, s, e in
+                
+                if (0...1).contains(i) && f == 0 {
+                    return .one
+                }
+            
+                return .other
+            },
             "hi-IN": { i, f, s, e in
                 
                 if (0...1).contains(i) && f == 0 {
                     return .one
                 }
             
+                return .other
+            },
+            "hr-WO": { i, f, s, e in
+                
+                let t = Int(f * pow(10.0, Double(s)))
+                
+                if s == 0 && i % 10 == 1 && i % 100 != 11 || t % 10 == 1 && t % 100 != 11 {
+                    return .one
+                }
+                
+                if s == 0 && (2...4).contains(i % 10) && !(12...14).contains(i % 100) || (2...4).contains(t % 10) && !(12...14).contains(t % 100) {
+                    return .few
+                }
+                
                 return .other
             },
             "hr-HR": { i, f, s, e in
@@ -575,6 +791,14 @@ extension Locale {
                 
                 return .other
             },
+            "hu-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "hu-HU": { i, f, s, e in
                 
                 if i == 1 {
@@ -583,9 +807,28 @@ extension Locale {
                 
                 return .other
             },
+            "hy-WO": { i, f, s, e in
+                
+                if i == 0 || i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "hy-AM": { i, f, s, e in
                 
                 if i == 0 || i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
+            "is-WO": { i, f, s, e in
+                
+                let t = Int(f * pow(10.0, Double(s)))
+                
+                if t == 0 && i % 10 == 1 && i % 100 != 11 || t % 10 == 1 &&
+                t % 100 != 11 {
                     return .one
                 }
                 
@@ -602,6 +845,18 @@ extension Locale {
                 
                 return .other
             },
+            "it-WO": { i, f, s, e in
+                
+                if s == 0 && i == 1 {
+                    return .one
+                }
+                
+                if e == 0 && i != 0 && i % 1000000 == 0 && f == 0 || !(0...5).contains(e) {
+                    return .many
+                }
+                
+                return .other
+            },
             "it-IT": { i, f, s, e in
                 
                 if s == 0 && i == 1 {
@@ -614,7 +869,18 @@ extension Locale {
                 
                 return .other
             },
+            "ja-WO": { i, f, s, e in
+                return .other
+            },
             "ja-JP": { i, f, s, e in
+                return .other
+            },
+            "ka-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
                 return .other
             },
             "ka-GE": { i, f, s, e in
@@ -625,10 +891,29 @@ extension Locale {
                 
                 return .other
             },
+            "ko-WO": { i, f, s, e in
+                return .other
+            },
             "ko-KP": { i, f, s, e in
                 return .other
             },
             "ko-KR": { i, f, s, e in
+                return .other
+            },
+            "lt-WO": { i, f, s, e in
+                
+                if i % 10 == 1 && !(11...19).contains(i % 100) {
+                    return .one
+                }
+                
+                if (2...9).contains(i % 10) && !(11...19).contains(i % 100) {
+                    return .few
+                }
+                
+                if f != 0 {
+                    return .many
+                }
+                
                 return .other
             },
             "lt-LT": { i, f, s, e in
@@ -647,6 +932,20 @@ extension Locale {
                 
                 return .other
             },
+            "lv-WO": { i, f, s, e in
+                
+                let t = Int(f * pow(10.0, Double(s)))
+                
+                if i % 10 == 0 && f == 0 || (11...19).contains(i % 100) && f == 0 || (11...19).contains(t % 100) && f == 0 {
+                    return .zero
+                }
+                
+                if i % 10 == 1 && i % 100 != 11 && f != 2 || f != 2 && t % 10 == 1 && t % 100 != 11 || f != 2 && t % 10 == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "lv-LV": { i, f, s, e in
                 
                 let t = Int(f * pow(10.0, Double(s)))
@@ -661,6 +960,16 @@ extension Locale {
                 
                 return .other
             },
+            "mk-WO": { i, f, s, e in
+                
+                let t = Int(f * pow(10.0, Double(s)))
+                
+                if i % 10 == 1 && i % 100 != 11 || t % 10 == 1 && t % 100 != 11 {
+                    return .one
+                }
+                    
+                return .other
+            },
             "mk-MK": { i, f, s, e in
                 
                 let t = Int(f * pow(10.0, Double(s)))
@@ -671,7 +980,30 @@ extension Locale {
                     
                 return .other
             },
+            "ms-WO": { i, f, s, e in
+                return .other
+            },
             "ms-MY": { i, f, s, e in
+                return .other
+            },
+            "mt-WO": { i, f, s, e in
+                
+                if i == 1 && f == 0 {
+                    return .one
+                }
+                
+                if i == 2 && f == 0 {
+                    return .two
+                }
+                
+                if i == 0 && f == 0 || (3...10).contains(i % 100) && f == 0 {
+                    return .few
+                }
+                
+                if (11...19).contains(i % 100) && f == 0 {
+                    return .many
+                }
+                
                 return .other
             },
             "mt-MT": { i, f, s, e in
@@ -694,9 +1026,25 @@ extension Locale {
                 
                 return .other
             },
+            "nl-WO": { i, f, s, e in
+                
+                if s == 0 && i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "nl-NL": { i, f, s, e in
                 
                 if s == 0 && i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
+            "no-WO": { i, f, s, e in
+                
+                if i == 1 {
                     return .one
                 }
                 
@@ -706,6 +1054,22 @@ extension Locale {
                 
                 if i == 1 {
                     return .one
+                }
+                
+                return .other
+            },
+            "pl-WO": { i, f, s, e in
+                
+                if s == 0 && i == 1 {
+                    return .one
+                }
+                
+                if s == 0 && (2...4).contains(i % 10) && !(12...14).contains(i % 100) {
+                    return .few
+                }
+                
+                if s == 0 && i != 1 && (0...1).contains(i % 10) || s == 0 && (5...9).contains(i % 10) || s == 0 && (12...14).contains(i % 100) {
+                    return .many
                 }
                 
                 return .other
@@ -726,6 +1090,18 @@ extension Locale {
                 
                 return .other
             },
+            "pt-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
+                if e == 0 && i != 0 && i % 1000000 == 0 && s == 0 || !(0...5).contains(e) && s == 0 {
+                    return .many
+                }
+                
+                return .other
+            },
             "pt-PT": { i, f, s, e in
                 
                 if i == 1 {
@@ -738,6 +1114,18 @@ extension Locale {
                 
                 return .other
             },
+            "ro-WO": { i, f, s, e in
+                
+                if i == 1 && s == 0 {
+                    return .one
+                }
+                
+                if f != 0 || i == 0 || i != 1 && (1...19).contains(i) {
+                    return .few
+                }
+                
+                return .other
+            },
             "ro-RO": { i, f, s, e in
                 
                 if i == 1 && s == 0 {
@@ -746,6 +1134,22 @@ extension Locale {
                 
                 if f != 0 || i == 0 || i != 1 && (1...19).contains(i) {
                     return .few
+                }
+                
+                return .other
+            },
+            "ru-WO": { i, f, s, e in
+                
+                if f == 0 && i % 10 == 1 && i % 100 != 11 {
+                    return .one
+                }
+                
+                if f == 0 && (2...4).contains(i % 10) && !(12...14).contains(i % 100) {
+                    return .few
+                }
+                
+                if f == 0 && i % 10 == 0 || f == 0 && (5...9).contains(i % 10) || f == 0 && (11...14).contains(i % 100) {
+                    return .many
                 }
                 
                 return .other
@@ -769,6 +1173,22 @@ extension Locale {
                 
                 return .other
             },
+            "sk-WO": { i, f, s, e in
+                
+                if i == 1 && s == 0 {
+                    return .one
+                }
+                
+                if (2...4).contains(i) && s == 0 {
+                    return .few
+                }
+                
+                if f != 0 {
+                    return .many
+                }
+                
+                return .other
+            },
             "sk-SK": { i, f, s, e in
                 
                 if i == 1 && s == 0 {
@@ -785,6 +1205,22 @@ extension Locale {
                 
                 return .other
             },
+            "sl-WO": { i, f, s, e in
+                
+                if s == 0 && i % 100 == 1 {
+                    return .one
+                }
+                
+                if s == 0 && i % 100 == 2 {
+                    return .two
+                }
+                
+                if s == 0 && (3...4).contains(i % 100) || s != 0 {
+                    return .few
+                }
+                
+                return .other
+            },
             "sl-SI": { i, f, s, e in
                 
                 if s == 0 && i % 100 == 1 {
@@ -796,6 +1232,20 @@ extension Locale {
                 }
                 
                 if s == 0 && (3...4).contains(i % 100) || s != 0 {
+                    return .few
+                }
+                
+                return .other
+            },
+            "sr-WO": { i, f, s, e in
+                
+                let t = Int(f * pow(10.0, Double(s)))
+                
+                if f == 0 && i % 10 == 1 && i % 100 != 11 || t % 10 == 1 && t % 100 != 11 {
+                    return .one
+                }
+                
+                if f == 0 && (2...4).contains(i % 10) && !(12...14).contains(i % 100) || (2...4).contains(t % 10) && !(12...14).contains(t % 100) {
                     return .few
                 }
                 
@@ -818,9 +1268,25 @@ extension Locale {
             "sr-XK": { i, f, s, e in
                 return .other
             },
+            "sq-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
             "sq-AL": { i, f, s, e in
                 
                 if i == 1 {
+                    return .one
+                }
+                
+                return .other
+            },
+            "sv-WO": { i, f, s, e in
+                
+                if i == 1 && s == 0 {
                     return .one
                 }
                 
@@ -834,13 +1300,40 @@ extension Locale {
                 
                 return .other
             },
+            "th-WO": { i, f, s, e in
+                return .other
+            },
             "th-TH": { i, f, s, e in
+                return .other
+            },
+            "tr-WO": { i, f, s, e in
+                
+                if i == 1 {
+                    return .one
+                }
+                
                 return .other
             },
             "tr-TR": { i, f, s, e in
                 
                 if i == 1 {
                     return .one
+                }
+                
+                return .other
+            },
+            "uk-WO": { i, f, s, e in
+                
+                if f == 0 && i % 10 == 1 && i % 100 != 11 {
+                    return .one
+                }
+                
+                if f == 0 && (2...4).contains(i % 10) && !(12...14).contains(i % 100) {
+                    return .few
+                }
+                
+                if f == 0 && i % 10 == 0 || f == 0 && (5...9).contains(i % 10) || f == 0 && (11...14).contains(i % 100) {
+                    return .many
                 }
                 
                 return .other
@@ -859,6 +1352,9 @@ extension Locale {
                     return .many
                 }
                 
+                return .other
+            },
+            "zh-WO": { i, f, s, e in
                 return .other
             },
             "zh-CN": { i, f, s, e in
