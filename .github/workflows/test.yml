@@ -15,7 +15,21 @@ jobs:
     container:
       image: ${{ matrix.image }}
     steps:
-      - name: Check out code
+      - name: Install zstd
+        run: apt-get update -yq && apt-get install -y curl zstd
+        
+      - name: Checkout code
         uses: actions/checkout@v4
+        
+      - name: Cache build
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: swiftpm-tests-build-${{ matrix.image }}-${{ github.sha }}
+          restore-keys: swiftpm-tests-build-${{ matrix.image }}-
+        
+      - name: Build package
+        run: swift build
+        
       - name: Run tests
         run: swift test
