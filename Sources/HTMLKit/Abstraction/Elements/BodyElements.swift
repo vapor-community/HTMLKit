@@ -29207,7 +29207,7 @@ public struct Dialog: ContentNode, BodyElement {
     }
 }
 
-extension Dialog: GlobalContentAttributes, GlobalEventAttributes, GlobalAccessibilityAttributes, OpenAttribute {
+extension Dialog: GlobalContentAttributes, GlobalEventAttributes, GlobalAccessibilityAttributes, OpenAttribute, CloseAttribute {
     
     public func accessKey(_ value: Character) -> Dialog {
         return mutate(accesskey: .init("\(value)", context: .trusted))
@@ -29384,6 +29384,32 @@ extension Dialog: GlobalContentAttributes, GlobalEventAttributes, GlobalAccessib
     
     public func popover(_ value: Values.Popover.State) -> Dialog {
         return mutate(popover: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func close(by actions: [CloseAction]) -> Dialog {
+        
+        if actions == [.lightDismiss, .closeRequest] || actions == [.closeRequest, .lightDismiss] {
+            return mutate(closedby: .init("any", context: .trusted))
+        }
+        
+        if actions == [.closeRequest] {
+            return mutate(closedby: .init("closerequest", context: .trusted))
+        }
+        
+        return mutate(closedby: .init("none", context: .trusted))
+    }
+    
+    public func close(by actions: CloseAction...) -> Dialog {
+
+        if actions == [.lightDismiss, .closeRequest] || actions == [.closeRequest, .lightDismiss]  {
+            return mutate(closedby: .init("any", context: .trusted))
+        }
+        
+        if actions == [.closeRequest] {
+            return mutate(closedby: .init("closerequest", context: .trusted))
+        }
+        
+        return mutate(closedby: .init("none", context: .trusted))
     }
     
     public func custom(key: String, value: String, context: EscapeContext = .tainted(.html)) -> Dialog {
