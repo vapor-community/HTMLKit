@@ -1,5 +1,21 @@
 import Collections
 
+/// An action that closes a dialog.
+///
+/// ```swift
+/// Dialog {
+/// }
+/// .close(by: .closeRequest)
+/// ```
+public enum CloseAction: String, Sendable {    
+    
+    /// Dismisses by a backdrop tap.
+    case lightDismiss
+    
+    /// Dismisses by a close request.
+    case closeRequest
+}
+
 /// A command of a button element.
 ///
 /// ```swift
