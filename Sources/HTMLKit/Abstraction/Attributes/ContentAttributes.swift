@@ -4464,3 +4464,36 @@ extension CommandAttribute where Self: EmptyNode {
         return self.mutate(key: "commandfor", value: value)
     }
 }
+
+/// A type that provides the `close` modifier.
+@_documentation(visibility: internal)
+public protocol CloseAttribute: Attribute {
+    
+    /// Define the actions that close the dialog.
+    /// 
+    /// - Parameter actions: The actions to accept.
+    /// 
+    /// - Returns: The element
+    func close(by actions: [CloseAction]) -> Self
+    
+    /// Define the actions that close the dialog.
+    /// 
+    /// - Parameter actions: The actions to accept.
+    /// 
+    /// - Returns: The element
+    func close(by actions: CloseAction...) -> Self
+}
+
+extension CloseAttribute where Self: ContentNode {
+    
+    internal func mutate(closedby value: AttributeData) -> Self {
+        return self.mutate(key: "closedby", value: value)
+    }
+}
+
+extension CloseAttribute where Self: EmptyNode {
+    
+    internal func mutate(closedby value: AttributeData) -> Self {
+        return self.mutate(key: "closedby", value: value)
+    }
+}
