@@ -1775,3 +1775,276 @@ extension Summary: GlobalContentAttributes, GlobalEventAttributes, GlobalAccessi
         return mutate(ariaroledescription: .init(value, context: .tainted(.html)))
     }
 }
+
+/// An element that represents a mirror method.
+///
+/// Use `SelectedContent` to reflect the content of the selected options.
+///
+/// ```swift
+/// Select {
+///     Button {
+///         SelectedContent {
+///         }
+///     }
+///     Option {
+///         "Lorem Ipsum"
+///     }
+///     .value("lorem")
+///     Option {
+///         "Ipsum lorem"
+///     }
+///     .value("Ipsum")
+/// }
+/// ```
+public struct SelectedContent: ContentNode, InputElement {
+
+    internal var name: String { "selectedcontent" }
+
+    internal var attributes: OrderedDictionary<String, AttributeData>?
+
+    internal var content: [Content]
+    
+    internal var context: EscapeContext
+
+    /// Create a selected.
+    ///
+    /// - Parameter content: The selected's content.
+    public init(@ContentBuilder<Content> content: () -> [Content]) {
+        
+        self.context = .tainted(.html)
+        self.content = content()
+    }
+    
+    internal init(attributes: OrderedDictionary<String, AttributeData>? = nil, context: EscapeContext = .tainted(.html), content: [Content] = []) {
+        
+        self.attributes = attributes
+        self.context = context
+        self.content = content
+    }
+    
+    public func modify(if condition: Bool, use strategy: MergeStrategy = .replacing, element: (SelectedContent) -> SelectedContent) -> SelectedContent {
+        
+        if condition {
+
+            switch strategy {
+            case .combining:
+                return self.combine(element(self))
+                
+            case .replacing:
+                return self.replace(element(self))
+            }
+        }
+        
+        return self
+    }
+    
+    public func modify<T>(unwrap value: T?, use strategy: MergeStrategy = .replacing, element: (SelectedContent, T) -> SelectedContent) -> SelectedContent {
+        
+        guard let value = value else {
+            return self
+        }
+        
+        switch strategy {
+        case .combining:
+            return self.combine(element(self, value as T))
+            
+        case .replacing:
+            return self.replace(element(self, value as T))
+        }
+    }
+}
+
+extension SelectedContent: GlobalContentAttributes {
+    
+    public func accessKey(_ value: Character) -> SelectedContent {
+        return mutate(accesskey: .init("\(value)", context: .trusted))
+    }
+    
+    public func autocapitalize(_ value: Values.Capitalization) -> SelectedContent {
+        return mutate(autocapitalize: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func autofocus() -> SelectedContent {
+        return mutate(autofocus: .init("autofocus", context: .trusted))
+    }
+    
+    public func `class`(_ names: [String]) -> SelectedContent {
+        return mutate(class: .init(EnumeratedList(values: names, separator: " "), context: .tainted(.html)))
+    }
+    
+    public func `class`(_ names: String...) -> SelectedContent {
+        return mutate(class: .init(EnumeratedList(values: names, separator: " "), context: .tainted(.html)))
+    }
+    
+    public func editable(_ value: Bool = true) -> SelectedContent {
+        return mutate(contenteditable: .init(value, context: .trusted))
+    }
+    
+    public func direction(_ value: Values.Direction) -> SelectedContent {
+        return mutate(dir: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func draggable(_ value: Bool = true) -> SelectedContent {
+        return mutate(draggable: .init(value, context: .trusted))
+    }
+    
+    public func enterKey(_ value: Values.Hint) -> SelectedContent {
+        return mutate(enterkeyhint: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func hidden(_ condition: Bool = true) -> SelectedContent {
+        
+        if condition {
+            return mutate(hidden: .init("hidden", context: .trusted))
+        }
+        
+        return self
+    }
+    
+    public func hidden(_ value: Values.Condition) -> SelectedContent {
+        return mutate(hidden: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func inputMode(_ value: Values.Mode) -> SelectedContent {
+        return mutate(inputmode: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func `is`(_ name: String) -> SelectedContent {
+        return mutate(is: .init(name, context: .tainted(.html)))
+    }
+    
+    public func item(id: String?, as schema: URL? = nil, for elements: [String]? = nil) -> SelectedContent {
+        
+        var copy = self
+        
+        copy = copy.mutate(itemscope: .init("itemscope", context: .trusted))
+        
+        if let id = id {
+            copy = copy.mutate(itemid: .init(id, context: .tainted(.html)))
+        }
+        
+        if let schema = schema {
+            copy = copy.mutate(itemtype: .init(schema.absoluteString, context: .tainted(.html)))
+        }
+        
+        if let elements = elements {
+            copy = copy.mutate(itemref: .init(EnumeratedList(values: elements, separator: " "), context: .tainted(.html)))
+        }
+        
+        return copy
+    }
+    
+    public func item(id: String?, as schema: URL? = nil, for elements: String...) -> SelectedContent {
+
+        var copy = self
+        
+        copy = copy.mutate(itemscope: .init("itemscope", context: .trusted))
+        
+        if let id = id {
+            copy = copy.mutate(itemid: .init(id, context: .tainted(.html)))
+        }
+        
+        if let schema = schema {
+            copy = copy.mutate(itemtype: .init(schema.absoluteString, context: .tainted(.html)))
+        }
+        
+        copy = copy.mutate(itemref: .init(EnumeratedList(values: elements, separator: " "), context: .tainted(.html)))
+        
+        return copy
+    }
+    
+    public func itemProperty(_ value: String) -> SelectedContent {
+        return mutate(itemprop: .init(value, context: .tainted(.html)))
+    }
+    
+    public func id(_ value: String) -> SelectedContent {
+        return mutate(id: .init(value, context: .tainted(.html)))
+    }
+    
+    public func language(_ value: Values.Language) -> SelectedContent {
+        return mutate(lang: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func nonce(_ value: String) -> SelectedContent {
+        return mutate(nonce: .init(value, context: .tainted(.html)))
+    }
+    
+    public func role(_ values: [Values.Role]) -> SelectedContent {
+        return mutate(role: .init(EnumeratedList(values: values, separator: " "), context: .trusted))
+    }
+    
+    public func role(_ values: Values.Role...) -> SelectedContent {
+        return mutate(role: .init(EnumeratedList(values: values, separator: " "), context: .trusted))
+    }
+    
+    public func spellcheck(_ value: Bool) -> SelectedContent {
+        return mutate(spellcheck: .init(value, context: .trusted))
+    }
+    
+    public func style(_ value: String) -> SelectedContent {
+        return mutate(style: .init(value, context: .tainted(.css)))
+    }
+    
+    public func tabIndex(_ number: Int) -> SelectedContent {
+        return mutate(tabindex: .init(number, context: .trusted))
+    }
+    
+    @_disfavoredOverload
+    public func title(_ value: String) -> SelectedContent {
+        return mutate(title: .init(value, context: .tainted(.html)))
+    }
+    
+    public func title(_ localizedKey: LocalizedStringKey, tableName: String? = nil) -> SelectedContent {
+        return mutate(title: .init(LocalizedString(key: localizedKey, table: tableName), context: .tainted(.html)))
+    }
+    
+    public func title(verbatim value: String) -> SelectedContent {
+        return mutate(title: .init(value, context: .tainted(.html)))
+    }
+    
+    public func translate(_ value: Bool = true) -> SelectedContent {
+        
+        if value {
+            return mutate(translate: .init("yes", context: .trusted))
+        }
+        
+        return mutate(translate: .init("no", context: .trusted))
+    }
+    
+    public func inert(_ condition: Bool = true) -> SelectedContent {
+        
+        if condition {
+            return mutate(inert: .init("inert", context: .trusted))
+        }
+        
+        return self
+    }
+    
+    public func popover(_ value: Values.Popover.State) -> SelectedContent {
+        return mutate(popover: .init(value.rawValue, context: .trusted))
+    }
+    
+    public func custom(key: String, value: String, context: EscapeContext = .tainted(.html)) -> SelectedContent {
+        return mutate(key: key, value: .init(value, context: context))
+    }
+    
+    public func custom(key: String, value: Int) -> SelectedContent {
+        return mutate(key: key, value: .init(value, context: .trusted))
+    }
+    
+    public func custom(key: String, value: Double) -> SelectedContent {
+        return mutate(key: key, value: .init(value, context: .trusted))
+    }
+    
+    public func custom(key: String, value: Bool) -> SelectedContent {
+        return mutate(key: key, value: .init(value, context: .trusted))
+    }
+    
+    public func custom(key: String, value: Float) -> SelectedContent {
+        return mutate(key: key, value: .init(value, context: .trusted))
+    }
+    
+    public func custom(key: String, value: EnvironmentValue, context: EscapeContext = .tainted(.html)) -> SelectedContent {
+        return mutate(key: key, value: .init(value, context: context))
+    }
+}

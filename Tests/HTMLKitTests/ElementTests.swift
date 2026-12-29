@@ -113,7 +113,8 @@ struct ElementTests {
             "polyline",
             "path",
             "use",
-            "slot"
+            "slot",
+            "selectedcontent"
         ]
         
         let nodes: [any ContentNode] = [
@@ -221,7 +222,8 @@ struct ElementTests {
             Polyline(),
             Path(),
             Use(),
-            Slot()
+            Slot(),
+            SelectedContent()
         ]
         
         for (index, node) in nodes.enumerated() {
